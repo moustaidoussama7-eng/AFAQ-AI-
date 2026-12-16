@@ -565,3 +565,96 @@ button {
 button:hover {
   filter: brightness(1.08);
 }
+
+/* ===== PREMIUM AFAQ AI DETAILS ===== */
+
+/* SIDEBAR */
+.sidebar {
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.side-link {
+  border-radius: 10px !important;
+  transition: all .2s ease;
+}
+
+.side-link:hover,
+.side-link.active {
+  background: rgba(214,180,90,.12) !important;
+  color: #d6b45a !important;
+}
+
+/* CHAT MESSAGES */
+.message {
+  border-radius: 15px !important;
+  padding: 13px 16px !important;
+  max-width: 88%;
+}
+
+.message.user {
+  background: linear-gradient(135deg,#2b2518,#17140f) !important;
+  border: 1px solid #8f7130 !important;
+  color: #fff !important;
+}
+
+body.light .message.user {
+  background: #f8f3e7 !important;
+  border: 1px solid #d6b45a !important;
+  color: #252525 !important;
+}
+
+.message.ai {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* BUTTONS */
+.tool-button {
+  border-radius: 10px !important;
+  padding: 9px 12px !important;
+  transition: .2s ease;
+}
+
+.tool-button:hover {
+  border-color: #d6b45a !important;
+  color: #d6b45a !important;
+}
+
+/* COMPOSER */
+.composer {
+  border-radius: 18px !important;
+  box-shadow: 0 5px 25px rgba(0,0,0,.06);
+}
+
+#sendBtn {
+  border-radius: 12px !important;
+  min-width: 42px;
+  min-height: 42px;
+}
+
+/* WELCOME AREA */
+.welcome {
+  gap: 12px;
+}
+
+.welcome .eyebrow {
+  color: #c5a34d !important;
+  letter-spacing: 1px;
+}
+
+/* GOLD ACCENTS */
+.brand-icon {
+  box-shadow: 0 0 18px rgba(214,180,90,.15);
+}
+
+body.light .composer {
+  box-shadow: 0 5px 22px rgba(160,130,50,.08);
+}
+
+/* REMOVE UNNECESSARY OUTLINES */
+button:focus,
+input:focus,
+textarea:focus {
+  outline-color: #d6b45a !important;
+}
