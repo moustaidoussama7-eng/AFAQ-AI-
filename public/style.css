@@ -821,3 +821,53 @@ textarea:focus {
     min-height: 33px;
   }
 }
+
+
+/* ===== AFAQ AI SETTINGS DIALOG ===== */
+.settings-dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-height: min(82vh, 760px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(214,180,90,.42);
+  border-radius: 22px;
+  color: #f7f3e8;
+  background: #111111;
+  box-shadow: 0 25px 90px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.settings-dialog::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(5px); }
+.settings-head { display:flex; align-items:center; justify-content:space-between; padding:22px 24px; border-bottom:1px solid rgba(214,180,90,.2); }
+.settings-kicker { color:#d6b45a; font-size:10px; letter-spacing:2px; direction:ltr; display:block; }
+.settings-head h2 { font-size:23px; margin-top:4px; color:#f0d58a; }
+.settings-close { width:38px; height:38px; border-radius:12px; background:#242019; color:#f0d58a; font-size:25px; }
+.settings-body { padding:20px 24px; max-height:58vh; overflow:auto; }
+.settings-section { margin-bottom:22px; }
+.settings-section h3 { color:#d6b45a; font-size:14px; margin-bottom:12px; }
+.setting-row { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:13px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13px; }
+.setting-row select { min-width:115px; padding:9px 12px; color:#f7f3e8; background:#242019; border:1px solid #5d4a24; border-radius:10px; }
+.setting-column { display:block; }
+.setting-column span { display:flex; justify-content:space-between; margin-bottom:12px; }
+.setting-column input { width:100%; accent-color:#d6b45a; }
+.setting-row input[type="checkbox"] { width:19px; height:19px; accent-color:#c7a34d; }
+.danger-setting { width:100%; text-align:right; padding:13px; margin-top:12px; border:1px solid rgba(220,90,90,.45); border-radius:11px; color:#ffaaaa; background:rgba(130,35,35,.13); }
+.settings-note { color:#a69d8a; font-size:11px; line-height:1.8; }
+.settings-footer { padding:15px 24px 22px; border-top:1px solid rgba(214,180,90,.18); }
+.settings-save { width:100%; padding:13px; border-radius:12px; color:#17130a; font-weight:800; background:linear-gradient(135deg,#f0d58a,#a98528); }
+body.light .settings-dialog { color:#28251e; background:#fffdf7; }
+body.light .settings-head { border-color:#eee2c4; }
+body.light .settings-head h2 { color:#987323; }
+body.light .setting-row { border-color:#eee8d8; }
+body.light .setting-row select { color:#28251e; background:#fff; border-color:#d9c58f; }
+body.light .settings-note { color:#77705f; }
+body.light .settings-close { color:#8a681d; background:#f5efdF; }
+body.light .settings-footer { border-color:#eee2c4; }
+body.light .settings-section h3 { color:#987323; }
+:root { --afaq-font-size:13px; }
+.message, .composer textarea, .welcome p { font-size:var(--afaq-font-size) !important; }
+#settingsBtn { color:#d6b45a !important; }
+@media(max-width:600px) {
+  .settings-head { padding:18px; }
+  .settings-body { padding:16px 18px; }
+  .settings-footer { padding:13px 18px 18px; }
+}
