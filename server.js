@@ -18,7 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 10 * 1024 * 1024,
+    fileSize: 4 * 1024 * 1024,
     files: 1
   },
   fileFilter: (req, file, cb) => {
@@ -148,7 +148,10 @@ async function extractFileText(file) {
 app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
-    app: "AFAQ AI"
+    app: "AFAQ AI",
+    chatConfigured: Boolean(process.env.AI_API_KEY),
+    imageGenerationConfigured: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
+    uploadLimitMB: 4
   });
 });
 
@@ -295,8 +298,8 @@ app.post("/api/generate-image", async (req, res) => {
     const token = process.env.CLOUDFLARE_API_TOKEN;
 
     if (!accountId || !token) {
-      return res.status(500).json({
-        error: "خدمة توليد الصور غير معدّة بعد."
+      return res.status(503).json({
+        error: "توليد الصور يحتاج إعداد CLOUDFLARE_ACCOUNT_ID و CLOUDFLARE_API_TOKEN في Vercel."
       });
     }
 
@@ -319,9 +322,11 @@ app.post("/api/generate-image", async (req, res) => {
 
     if (!response.ok || !data.success || !data.result?.image) {
       console.error("Image generation error:", data);
-
+      const providerMessage = data.errors?.[0]?.message;
       return res.status(502).json({
-        error: "تعذر توليد الصورة."
+        error: providerMessage
+          ? "رفض مزود الصور الطلب: " + providerMessage
+          : "تعذر توليد الصورة. تحقق من صلاحية Cloudflare API Token وإتاحة Workers AI."
       });
     }
 
