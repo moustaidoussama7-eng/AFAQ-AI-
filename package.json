@@ -1,7 +1,7 @@
 
 {
   "name": "afaq-ai",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "description": "AFAQ AI - Intelligence Without Borders",
   "main": "server.js",
@@ -13,6 +13,11 @@
   },
   "dependencies": {
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "pdf-parse": "^1.1.1",
+    "mammoth": "^1.10.0",
+    "xlsx": "^0.18.5",
+    "adm-zip": "^0.5.16"
   }
 }
