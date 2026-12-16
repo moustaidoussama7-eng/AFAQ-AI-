@@ -658,3 +658,79 @@ input:focus,
 textarea:focus {
   outline-color: #d6b45a !important;
 }
+
+/* ===== AFAQ AI WELCOME REDESIGN ===== */
+
+.welcome {
+  max-width: 720px;
+  margin: auto;
+  padding: 35px 18px;
+  text-align: center;
+}
+
+.welcome-symbol {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#f0d58a,#a98528);
+  color: #111;
+  box-shadow: 0 8px 30px rgba(214,180,90,.16);
+}
+
+.welcome h1 {
+  font-size: clamp(22px,4vw,30px) !important;
+  font-weight: 700;
+  letter-spacing: -.5px;
+  margin-bottom: 10px;
+}
+
+.welcome p {
+  font-size: 12px !important;
+  line-height: 1.9;
+  opacity: .78;
+}
+
+.welcome .eyebrow {
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #c5a34d !important;
+}
+
+.suggestions {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.suggestions button {
+  min-height: 48px;
+  border-radius: 13px !important;
+  font-size: 12px !important;
+  background: transparent;
+  border: 1px solid rgba(190,155,70,.35) !important;
+  text-align: center;
+}
+
+.suggestions button:hover {
+  background: rgba(214,180,90,.10) !important;
+  transform: translateY(-2px);
+}
+
+@media(max-width:600px) {
+  .welcome {
+    padding: 25px 12px;
+  }
+
+  .suggestions {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome h1 {
+    font-size: 23px !important;
+  }
+}
