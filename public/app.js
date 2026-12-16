@@ -7,6 +7,7 @@ const fileInput = document.getElementById("fileInput");
 const filePreview = document.getElementById("filePreview");
 const imageBtn = document.getElementById("imageBtn");
 const voiceBtn = document.getElementById("voiceBtn");
+const generateImageBtn = document.getElementById("generateImageBtn");
 
 let history = [];
 let busy = false;
@@ -39,10 +40,13 @@ document.getElementById("menuBtn")?.addEventListener("click", () => {
   document.getElementById("sidebar")?.classList.toggle("open");
 });
 
+// عرض الملفات المختارة
 function showSelectedFiles() {
   if (!filePreview) return;
+
   filePreview.textContent = selectedFiles.length
-    ? "الملفات المختارة: " + selectedFiles.map(file => file.name).join("، ")
+    ? "الملفات المختارة: " +
+      selectedFiles.map(file => file.name).join("، ")
     : "";
 }
 
@@ -53,16 +57,19 @@ fileInput?.addEventListener("change", () => {
 
 imageBtn?.addEventListener("click", () => {
   if (!fileInput) return;
+
   fileInput.accept = "image/*";
   fileInput.click();
 });
 
 document.querySelector('label[for="fileInput"]')?.addEventListener("click", () => {
   if (fileInput) {
-    fileInput.accept = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.mp3,.wav,.mp4,.webm";
+    fileInput.accept =
+      ".pdf,.docx,.xlsx,.xls,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp";
   }
 });
 
+// التعرف على الصوت
 const SpeechRecognition =
   window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -89,7 +96,7 @@ if (SpeechRecognition && voiceBtn) {
     try {
       voiceBtn.textContent = "●";
       recognition.start();
-    } catch (error) {
+    } catch {
       voiceBtn.textContent = "🎙";
     }
   });
@@ -99,58 +106,98 @@ if (SpeechRecognition && voiceBtn) {
   });
 }
 
+// تحليل الملفات فعلياً
+async function analyzeFile(file, question) {
+  const formData = new FormData();
+
+  formData.append("file", file);
+  formData.append(
+    "question",
+    question ||
+      "حلل هذا الملف تلقائياً، واشرح محتواه واستخرج أهم المعلومات."
+  );
+
+  const response = await fetch("/api/analyze-file", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || "تعذر تحليل الملف.");
+  }
+
+  return data.reply;
+}
+
+// إرسال الرسائل والملفات
 async function sendMessage(message) {
-  if (!message.trim() || busy) return;
+  if (busy) return;
+
+  const files = [...selectedFiles];
+  const question = message.trim();
+
+  if (!question && files.length === 0) return;
 
   busy = true;
   welcome?.remove();
 
-  addMessage(message, "user");
-  input.value = "";
-
-  if (selectedFiles.length) {
-    addMessage(
-      "تم اختيار: " +
-      selectedFiles.map(file => file.name).join("، ") +
-      ". تحليل الملفات لم يتم تفعيله بعد.",
-      "ai"
-    );
-
-    selectedFiles = [];
-    if (fileInput) fileInput.value = "";
-    showSelectedFiles();
+  if (question) {
+    addMessage(question, "user");
   }
 
-  const loading = addMessage("آفاق يفكر الآن...", "ai");
+  input.value = "";
+
+  selectedFiles = [];
+  if (fileInput) fileInput.value = "";
+  showSelectedFiles();
+
+  const loading = addMessage(
+    files.length ? "آفاق يقرأ ملفاتك ويحلل محتواها..." : "آفاق يفكر الآن...",
+    "ai"
+  );
 
   try {
-    const response = await fetch("/api/chat", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message,
-        history
-      })
-    });
+    let reply;
 
-    const data = await response.json();
+    if (files.length) {
+      if (files.length > 1) {
+        throw new Error("ارفع ملفاً واحداً في كل مرة حالياً.");
+      }
 
-    if (!response.ok) {
-      throw new Error(data.error || "تعذر الاتصال بالخدمة.");
+      reply = await analyzeFile(files[0], question);
+    } else {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: question,
+          history
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "تعذر الاتصال بالخدمة.");
+      }
+
+      reply = data.reply;
+
+      history.push(
+        { role: "user", content: question },
+        { role: "assistant", content: reply }
+      );
+
+      if (history.length > 20) {
+        history = history.slice(-20);
+      }
     }
 
-    loading.textContent = data.reply;
-
-    history.push(
-      { role: "user", content: message },
-      { role: "assistant", content: data.reply }
-    );
-
-    if (history.length > 20) {
-      history = history.slice(-20);
-    }
+    loading.textContent = reply;
 
   } catch (error) {
     loading.textContent = "حدث خطأ: " + error.message;
@@ -159,18 +206,19 @@ async function sendMessage(message) {
   }
 }
 
-form.addEventListener("submit", event => {
+form?.addEventListener("submit", event => {
   event.preventDefault();
   sendMessage(input.value);
 });
 
 document.querySelectorAll(".suggestion").forEach(button => {
   button.addEventListener("click", () => {
-    input.value = button.textContent.replace(/^\\S+\\s*/, "");
+    input.value = button.textContent.replace(/^\S+\s*/, "");
     input.focus();
   });
 });
 
+// اللغات
 const language = document.getElementById("language");
 
 const translations = {
@@ -198,11 +246,12 @@ const translations = {
 };
 
 language?.addEventListener("change", () => {
-  const lang = language.value;
-  const t = translations[lang];
+  const t = translations[language.value];
+  if (!t) return;
 
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = language.value;
+  document.documentElement.dir =
+    language.value === "ar" ? "rtl" : "ltr";
 
   const heading = document.querySelector(".welcome h1");
   const description = document.querySelector(".welcome p");
@@ -219,8 +268,7 @@ language?.addEventListener("change", () => {
   if (themeBtn) themeBtn.textContent = t.theme;
 });
 
-const generateImageBtn = document.getElementById("generateImageBtn");
-
+// توليد الصور
 generateImageBtn?.addEventListener("click", async () => {
   const prompt = input.value.trim();
 
@@ -230,11 +278,14 @@ generateImageBtn?.addEventListener("click", async () => {
     return;
   }
 
+  if (busy) return;
+
+  busy = true;
   generateImageBtn.disabled = true;
   generateImageBtn.textContent = "⏳ جارٍ توليد الصورة...";
 
   welcome?.remove();
-  addMessage("🎨 أريد إنشاء صورة: " + prompt, "user");
+  addMessage("🎨 " + prompt, "user");
 
   const loading = addMessage("آفاق يصمم صورتك الآن...", "ai");
 
@@ -270,7 +321,8 @@ generateImageBtn?.addEventListener("click", async () => {
   } catch (error) {
     loading.textContent = "حدث خطأ: " + error.message;
   } finally {
+    busy = false;
     generateImageBtn.disabled = false;
-    generateImageBtn.innerHTML = "🎨 توليد صورة";
+    generateImageBtn.textContent = "🎨 توليد صورة";
   }
 });
