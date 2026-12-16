@@ -107,7 +107,7 @@ async function sendMessage(raw){
  addMessage('user',message);setBusy(true);
  const wait=showTyping(state.lang==='ar'?'أفق يفكر الآن…':'AFAQ is thinking…');
  try{
-  const c=currentChat();const history=c.messages.slice(0,-1).slice(-10).map(m=>({role:m.role,content:m.content}));
+  const c=currentChat();const history=c.messages.slice(0,-1).slice(-16).map(m=>({role:m.role,content:m.content}));
   const d=await api('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message,history})});
   wait.remove();addMessage('assistant',d.reply||'لم تصل إجابة من الخدمة.');
  }catch(e){wait.remove();addMessage('assistant',(state.lang==='ar'?'تعذر الحصول على رد: ':'Could not get a reply: ')+e.message);}
