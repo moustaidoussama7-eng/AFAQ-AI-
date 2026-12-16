@@ -313,6 +313,29 @@ app.post("/api/generate-image", async (req, res) => {
       });
     }
 
+    // FLUX follows English prompts more consistently. Translate Arabic descriptions
+    // faithfully before generation, without inventing extra objects or details.
+    let imagePrompt = prompt.trim();
+    if (/[\\u0600-\\u06FF]/.test(imagePrompt) && process.env.AI_API_KEY) {
+      try {
+        const translated = await askAI([
+          {
+            role: "system",
+            content: "Translate the user's image description into clear, detailed English for a text-to-image model. Preserve every requested subject, number, action, setting, composition, color, style, and any exact text that must appear in the image. Do not add objects, people, decorations, or assumptions. Output only the final English image prompt, with no explanation or quotation marks."
+          },
+          {
+            role: "user",
+            content: imagePrompt
+          }
+        ]);
+        if (typeof translated === "string" && translated.trim()) {
+          imagePrompt = translated.trim().replace(/^["'“”]+|["'“”]+$/g, "").slice(0, 2048);
+        }
+      } catch (translationError) {
+        console.warn("Image prompt translation unavailable; using original prompt.");
+      }
+    }
+
     const response = await fetch(
       `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
       {
@@ -322,8 +345,8 @@ app.post("/api/generate-image", async (req, res) => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          prompt: prompt.trim(),
-          steps: 4
+          prompt: imagePrompt,
+          steps: 8
         })
       }
     );
