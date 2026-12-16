@@ -18,13 +18,13 @@ app.use(express.static(path.join(__dirname, "public")));
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 4 * 1024 * 1024,
+    fileSize: 30 * 1024 * 1024,
     files: 1
   },
   fileFilter: (req, file, cb) => {
     const allowed = [
       ".pdf", ".docx", ".xlsx", ".xls",
-      ".csv", ".txt", ".pptx", ".jpg", ".jpeg", ".png", ".webp"
+      ".csv", ".txt", ".pptx", ".jpg", ".jpeg", ".png", ".webp", ".mp4", ".webm", ".mov", ".m4v"
     ];
 
     const ext = path.extname(file.originalname).toLowerCase();
@@ -151,7 +151,8 @@ app.get("/api/health", (req, res) => {
     app: "AFAQ AI",
     chatConfigured: Boolean(process.env.AI_API_KEY),
     imageGenerationConfigured: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
-    uploadLimitMB: 4
+    uploadLimitMB: 30,
+    videoGenerationConfigured: Boolean(process.env.REPLICATE_API_TOKEN && process.env.REPLICATE_VIDEO_MODEL_VERSION)
   });
 });
 
@@ -340,6 +341,72 @@ app.post("/api/generate-image", async (req, res) => {
     res.status(500).json({
       error: "حدث خطأ أثناء توليد الصورة."
     });
+  }
+});
+
+
+// استقبال الصور والفيديوهات للمعاينة داخل التطبيق
+app.post("/api/upload-media", upload.single("file"), (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ error: "لم يتم اختيار ملف." });
+  }
+  const mime = req.file.mimetype || "application/octet-stream";
+  if (!mime.startsWith("image/") && !mime.startsWith("video/")) {
+    return res.status(415).json({ error: "هذه الخدمة مخصصة للصور والفيديوهات." });
+  }
+  res.json({
+    accepted: true,
+    filename: req.file.originalname,
+    size: req.file.size,
+    mimeType: mime
+  });
+});
+
+// توليد فيديو عبر Replicate (يتطلب مفتاحاً وإصدار نموذج صالحاً)
+app.post("/api/generate-video", async (req, res) => {
+  try {
+    const { prompt } = req.body || {};
+    if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 1500) {
+      return res.status(400).json({ error: "اكتب وصفاً للفيديو لا يتجاوز 1500 حرف." });
+    }
+    const token = process.env.REPLICATE_API_TOKEN;
+    const version = process.env.REPLICATE_VIDEO_MODEL_VERSION;
+    if (!token || !version) {
+      return res.status(503).json({
+        error: "توليد الفيديو غير مهيأ بعد. أضف REPLICATE_API_TOKEN وREPLICATE_VIDEO_MODEL_VERSION في إعدادات Vercel."
+      });
+    }
+    const created = await fetch("https://api.replicate.com/v1/predictions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ version, input: { prompt: prompt.trim() } })
+    });
+    let prediction = await created.json();
+    if (!created.ok) {
+      console.error("Video provider error:", prediction);
+      return res.status(502).json({ error: prediction.detail || "تعذر بدء إنشاء الفيديو لدى المزود." });
+    }
+    for (let attempt = 0; attempt < 60 && !["succeeded", "failed", "canceled"].includes(prediction.status); attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      const pollUrl = prediction.urls && prediction.urls.get;
+      if (!pollUrl) break;
+      const polled = await fetch(pollUrl, { headers: { "Authorization": `Bearer ${token}` } });
+      prediction = await polled.json();
+      if (!polled.ok) throw new Error("تعذر متابعة حالة إنشاء الفيديو.");
+    }
+    if (prediction.status !== "succeeded") {
+      return res.status(502).json({
+        error: prediction.status === "failed" ? "فشل مزود الفيديو في إنشاء المقطع." : "استغرق إنشاء الفيديو وقتاً أطول من المتوقع. حاول مجدداً."
+      });
+    }
+    const output = Array.isArray(prediction.output) ? prediction.output[0] : prediction.output;
+    if (typeof output !== "string") {
+      return res.status(502).json({ error: "لم يرجع مزود الفيديو رابطاً صالحاً." });
+    }
+    res.json({ video: output });
+  } catch (error) {
+    console.error("Video generation error:", error);
+    res.status(500).json({ error: error.message || "حدث خطأ أثناء إنشاء الفيديو." });
   }
 });
 
