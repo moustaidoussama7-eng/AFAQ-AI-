@@ -734,3 +734,90 @@ textarea:focus {
     font-size: 23px !important;
   }
 }
+
+/* ===== AFAQ AI PREMIUM COMPOSER ===== */
+
+.composer-area {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  padding: 12px 16px 18px;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px !important;
+  border-radius: 20px !important;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.composer:focus-within {
+  border-color: #d6b45a !important;
+  box-shadow: 0 0 0 3px rgba(214,180,90,.10);
+}
+
+#message {
+  min-height: 42px;
+  max-height: 160px;
+  resize: none;
+  line-height: 1.8;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+
+.tool-button {
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px !important;
+}
+
+#sendBtn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px !important;
+  font-size: 17px !important;
+  box-shadow: 0 3px 12px rgba(180,145,55,.15);
+}
+
+#sendBtn:hover {
+  transform: translateY(-2px);
+}
+
+.file-preview {
+  border-radius: 12px;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+
+/* Smooth transitions */
+.sidebar,
+.main,
+.topbar,
+.composer,
+.message {
+  transition: background .25s ease, color .25s ease,
+              border-color .25s ease;
+}
+
+/* Mobile layout */
+@media(max-width:600px) {
+  .composer-area {
+    padding: 8px 10px 12px;
+  }
+
+  .composer {
+    gap: 6px;
+    padding: 8px !important;
+  }
+
+  .tool-button {
+    min-width: 33px;
+    min-height: 33px;
+  }
+}
