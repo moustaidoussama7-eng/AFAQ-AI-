@@ -191,4 +191,5 @@ $('#voiceBtn')?.addEventListener('click',()=>{
  const rec=new SR();rec.lang=state.lang==='ar'?'ar-MA':'en-US';rec.onresult=e=>{$('#messageInput').value=($('#messageInput').value+' '+e.results[0][0].transcript).trim();};rec.start();
 });
 applyPrefs();renderRecent();renderLibrary();checkHealth();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('Offline shell unavailable',err)));}
 })();
