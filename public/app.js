@@ -73,7 +73,21 @@ async function api(path,options={}){
  return data;
 }
 function isImagePrompt(t){
- return /(?:صمم|صمّم|أنشئ|انشئ|ولد|ولّد|ارسم|ابتكر|اصنع)\s*(?:لي\s*)?(?:صورة|تصميم|رسمة)|(?:صورة|تصويرة)\s+(?:ل|عن|ديال)|(?:generate|create|make|draw|design)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|illustration)/i.test(t);
+ const text=String(t||'').trim();
+ if(!text)return false;
+ // Route clear image/design requests to the image endpoint instead of letting
+ // the chat model answer with a text-only "I cannot create images" refusal.
+ const action=/(?:صمم|صمّم|أنشئ|انشئ|ولد|ولّد|ارسم|ابتكر|اصنع|حوّل إلى صورة|حول الى صورة)/i;
+ const imageObject=/(?:صورة|تصويرة|صور|رسمة|رسم|تصميم|شعار|لوجو|logo|خلفية|ملصق|بوستر|أيقونة|ايقونة|illustration|image|picture|wallpaper|poster|icon|avatar)/i;
+ const directImageIntent=/(?:بغيت|أريد|اريد|عايز|صايب ليا|صاوب ليا|عطيني|give me|i want|make me|create me).{0,35}(?:صورة|تصويرة|رسمة|تصميم|شعار|خلفية|image|picture|logo|wallpaper)/i;
+ const imperativeDesign=/^\s*(?:صمم|صمّم|ارسم|أنشئ|انشئ|ولد|ولّد|ابتكر|اصنع)\s+(?:لي\s+)?/i;
+ const englishDesign=/^\s*(?:generate|create|draw|design|make)\s+(?:me\s+)?(?:an?\s+)?(?:image|picture|illustration|logo|poster|wallpaper|icon)\b/i;
+ const explicitlyText=/(?:اكتب|لخص|اشرح|ترجم|حلل|فسر|شرح|write|summarize|explain|translate|analyze)\b/i;
+ if(explicitlyText.test(text)&&!imageObject.test(text))return false;
+ return (action.test(text)&&imageObject.test(text)) ||
+        directImageIntent.test(text) ||
+        imperativeDesign.test(text) ||
+        englishDesign.test(text);
 }
 async function sendImageRequest(prompt){
  if(!currentChat())createChat();addMessage('user',prompt);setBusy(true);
