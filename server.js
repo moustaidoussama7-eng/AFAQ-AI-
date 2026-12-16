@@ -39,53 +39,70 @@ const upload = multer({
 
 // الاتصال بخدمة الذكاء الاصطناعي
 async function askAI(messages) {
-  const apiKey = process.env.AI_API_KEY;
+  const apiKey = (process.env.AI_API_KEY || "").trim();
 
   if (!apiKey) {
-    throw new Error("لم يتم إعداد مفتاح الذكاء الاصطناعي.");
+    throw new Error("مفتاح الذكاء الاصطناعي AI_API_KEY غير مضبوط في Vercel ضمن Production.");
   }
 
   const baseUrl = (
     process.env.AI_BASE_URL ||
     "https://openrouter.ai/api/v1"
-  ).replace(/\/+$/, "");
+  ).trim().replace(/\/+$/, "");
 
-  const model =
-    process.env.AI_MODEL || "openai/gpt-4o-mini";
+  const endpoint = /\/chat\/completions$/i.test(baseUrl)
+    ? baseUrl
+    : `${baseUrl}/chat/completions`;
 
-  const response = await fetch(
-    `${baseUrl}/chat/completions`,
-    {
+  const model = (process.env.AI_MODEL || "openai/gpt-4o-mini").trim();
+  let response;
+
+  try {
+    response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer":
-          process.env.APP_URL || "https://afaq-ai.vercel.app",
+        "HTTP-Referer": process.env.APP_URL || "https://afaq-ai-five.vercel.app",
         "X-Title": "AFAQ AI"
       },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: 0.7
-      })
+      body: JSON.stringify({ model, messages, temperature: 0.7 }),
+      signal: AbortSignal.timeout(45000)
+    });
+  } catch (error) {
+    console.error("AI network error:", error.message);
+    if (error.name === "TimeoutError" || error.name === "AbortError") {
+      throw new Error("انتهت مهلة الاتصال بخدمة الذكاء الاصطناعي. حاول مجدداً.");
     }
-  );
+    throw new Error("تعذر الوصول إلى مزود الذكاء الاصطناعي. تحقق من AI_BASE_URL واتصال الخدمة.");
+  }
 
-  const data = await response.json();
+  const raw = await response.text();
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    console.error("AI provider returned non-JSON response:", response.status);
+    throw new Error(`مزود الذكاء الاصطناعي أعاد استجابة غير صالحة (HTTP ${response.status}). تحقق من AI_BASE_URL.`);
+  }
 
   if (!response.ok) {
-    console.error("AI provider error:", data);
-    throw new Error("تعذر الاتصال بخدمة الذكاء الاصطناعي.");
+    const providerMessage = data.error?.message || data.message || data.error || "";
+    console.error("AI provider error:", response.status, providerMessage);
+    throw new Error(`رفض مزود الذكاء الاصطناعي الطلب (HTTP ${response.status}). ${String(providerMessage).slice(0, 220) || "تحقق من المفتاح واسم النموذج وعنوان الخدمة."}`);
   }
 
-  const reply = data.choices?.[0]?.message?.content;
+  const content = data.choices?.[0]?.message?.content;
+  const reply = Array.isArray(content)
+    ? content.map(part => typeof part === "string" ? part : part?.text || "").join("")
+    : content;
 
-  if (!reply) {
-    throw new Error("لم تصل إجابة صالحة.");
+  if (typeof reply !== "string" || !reply.trim()) {
+    console.error("AI provider returned no text content:", JSON.stringify(data).slice(0, 1000));
+    throw new Error("وصل رد من مزود الذكاء الاصطناعي لكنه لا يحتوي على نص. تحقق من النموذج المحدد في AI_MODEL.");
   }
 
-  return reply;
+  return reply.trim();
 }
 
 // استخراج النص من الملفات
