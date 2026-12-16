@@ -297,24 +297,17 @@ app.post("/api/analyze-file", upload.single("file"), async (req, res) => {
   }
 });
 
-// توليد الصور
+// توليد الصور بجودة أعلى مع تحسين فهم الوصف
 app.post("/api/generate-image", async (req, res) => {
   try {
     const { prompt } = req.body || {};
 
-    if (
-      typeof prompt !== "string" ||
-      !prompt.trim() ||
-      prompt.length > 2048
-    ) {
+    if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 2048) {
       return res.status(400).json({
         error: "اكتب وصفاً للصورة لا يتجاوز 2048 حرفاً."
       });
     }
 
-    // Cloudflare Account IDs are 32-character hexadecimal identifiers.
-    // Trim environment values and reject token-like or malformed IDs before
-    // constructing the provider URL, so configuration mistakes are explicit.
     const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
     const token = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 
@@ -330,69 +323,95 @@ app.post("/api/generate-image", async (req, res) => {
       });
     }
 
-    // FLUX follows English prompts more consistently. Translate Arabic descriptions
-    // faithfully before generation, without inventing extra objects or details.
+    // Improve Arabic, Darija, French and English prompts while preserving the user's exact intent.
     let imagePrompt = prompt.trim();
-    if (/[\u0600-\u06FF]/.test(imagePrompt) && process.env.AI_API_KEY) {
+    if ((process.env.AI_API_KEY || "").trim()) {
       try {
-        const translated = await askAI([
+        const enhanced = await askAI([
           {
             role: "system",
-            content: "Translate the user's image description into clear, detailed English for a text-to-image model. Preserve every requested subject, number, action, setting, composition, color, style, and any exact text that must appear in the image. Do not add objects, people, decorations, or assumptions. Output only the final English image prompt, with no explanation or quotation marks."
+            content: [
+              "You are a precise professional text-to-image prompt engineer.",
+              "Rewrite the user's request as one clear, detailed English prompt for a photorealistic-capable image model.",
+              "Understand Arabic, Moroccan Darija, French and English.",
+              "STRICT FIDELITY: preserve the exact requested subject, object identity, number of people/objects, actions, relationships, location, time, clothing, colors, framing, camera angle, style, and any requested text.",
+              "Never replace the requested subject with a different one. Never add unrelated subjects, props, scenery, logos, captions, or decorations.",
+              "Do not omit any explicit requirement. Resolve colloquial wording by its natural meaning, not by literal mistranslation.",
+              "If the user requests a specific art style (illustration, anime, 3D, painting, etc.), preserve it; do not force photorealism.",
+              "If the request is simple, keep it simple rather than inventing details. Add only neutral rendering guidance that improves clarity, composition, lighting, material detail and image quality without changing the scene.",
+              "Output only the final English prompt. No explanation, headings, quotes, or alternatives."
+            ].join(" ")
           },
-          {
-            role: "user",
-            content: imagePrompt
-          }
+          { role: "user", content: prompt.trim() }
         ]);
-        if (typeof translated === "string" && translated.trim()) {
-          imagePrompt = translated.trim().replace(/^["'“”]+|["'“”]+$/g, "").slice(0, 2048);
+        if (enhanced && enhanced.trim()) {
+          imagePrompt = enhanced.trim().replace(/^["'“”]+|["'“”]+$/g, "").slice(0, 3500);
         }
-      } catch (translationError) {
-        console.warn("Image prompt translation unavailable; using original prompt.");
+      } catch (enhancementError) {
+        console.warn("Image prompt enhancement unavailable; using original prompt:", enhancementError.message);
       }
     }
 
-    const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-      {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          prompt: imagePrompt,
-          steps: 8
-        })
-      }
-    );
+    // FLUX.2 [dev] supports multipart input, controllable steps and guidance.
+    const model = (process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-dev").trim();
+    const form = new FormData();
+    form.append("prompt", imagePrompt);
+    form.append("width", "1024");
+    form.append("height", "1024");
+    form.append("steps", "28");
+    form.append("guidance", "4.5");
 
-    const data = await response.json();
+    let response;
+    try {
+      response = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`,
+        {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` },
+          body: form,
+          signal: AbortSignal.timeout(120000)
+        }
+      );
+    } catch (networkError) {
+      console.error("Cloudflare image network error:", networkError.message);
+      return res.status(504).json({
+        error: "استغرق توليد الصورة وقتاً أطول من المتوقع. حاول مرة أخرى بوصف أقصر."
+      });
+    }
 
-    if (!response.ok || !data.success || !data.result?.image) {
-      console.error("Image generation error:", data);
-      const providerMessage = data.errors?.[0]?.message;
+    const raw = await response.text();
+    let data;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      console.error("Cloudflare image returned non-JSON response:", response.status);
+      return res.status(502).json({
+        error: `أعاد مزود الصور استجابة غير مفهومة (HTTP ${response.status}).`
+      });
+    }
+
+    if (!response.ok || data.success === false || !data.result?.image) {
+      console.error("Image generation error:", response.status, data);
+      const providerMessage = data.errors?.[0]?.message || data.error?.message;
       return res.status(502).json({
         error: providerMessage
-          ? "رفض مزود الصور الطلب: " + providerMessage
-          : "تعذر توليد الصورة. تحقق من صلاحية Cloudflare API Token وإتاحة Workers AI."
+          ? "تعذر توليد الصورة: " + String(providerMessage).slice(0, 240)
+          : "لم يُرجع نموذج الصور صورة. تحقق من إتاحة النموذج وصلاحية Cloudflare Workers AI."
       });
     }
 
     res.json({
-      image: `data:image/jpeg;base64,${data.result.image}`
+      image: `data:image/png;base64,${data.result.image}`,
+      model
     });
 
   } catch (error) {
     console.error("Image error:", error);
-
     res.status(500).json({
-      error: "حدث خطأ أثناء توليد الصورة."
+      error: "حدث خطأ أثناء توليد الصورة. حاول مرة أخرى."
     });
   }
 });
-
 
 // استقبال الصور والفيديوهات للمعاينة داخل التطبيق
 app.post("/api/upload-media", upload.single("file"), (req, res) => {
