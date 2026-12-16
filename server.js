@@ -18,7 +18,7 @@ app.use(express.static(path.join(__dirname, "public")));
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 30 * 1024 * 1024,
+    fileSize: 4 * 1024 * 1024,
     files: 1
   },
   fileFilter: (req, file, cb) => {
@@ -151,7 +151,7 @@ app.get("/api/health", (req, res) => {
     app: "AFAQ AI",
     chatConfigured: Boolean(process.env.AI_API_KEY),
     imageGenerationConfigured: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
-    uploadLimitMB: 30,
+    uploadLimitMB: 4,
     videoGenerationConfigured: Boolean(process.env.REPLICATE_API_TOKEN && process.env.REPLICATE_VIDEO_MODEL_VERSION)
   });
 });
@@ -362,7 +362,7 @@ app.post("/api/upload-media", upload.single("file"), (req, res) => {
   });
 });
 
-// توليد فيديو عبر Replicate (يتطلب مفتاحاً وإصدار نموذج صالحاً)
+// بدء توليد فيديو عبر Replicate؛ تتم متابعة الحالة من الواجهة بشكل منفصل
 app.post("/api/generate-video", async (req, res) => {
   try {
     const { prompt } = req.body || {};
@@ -376,37 +376,37 @@ app.post("/api/generate-video", async (req, res) => {
         error: "توليد الفيديو غير مهيأ بعد. أضف REPLICATE_API_TOKEN وREPLICATE_VIDEO_MODEL_VERSION في إعدادات Vercel."
       });
     }
-    const created = await fetch("https://api.replicate.com/v1/predictions", {
+    const response = await fetch("https://api.replicate.com/v1/predictions", {
       method: "POST",
       headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ version, input: { prompt: prompt.trim() } })
     });
-    let prediction = await created.json();
-    if (!created.ok) {
+    const prediction = await response.json();
+    if (!response.ok) {
       console.error("Video provider error:", prediction);
       return res.status(502).json({ error: prediction.detail || "تعذر بدء إنشاء الفيديو لدى المزود." });
     }
-    for (let attempt = 0; attempt < 60 && !["succeeded", "failed", "canceled"].includes(prediction.status); attempt++) {
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      const pollUrl = prediction.urls && prediction.urls.get;
-      if (!pollUrl) break;
-      const polled = await fetch(pollUrl, { headers: { "Authorization": `Bearer ${token}` } });
-      prediction = await polled.json();
-      if (!polled.ok) throw new Error("تعذر متابعة حالة إنشاء الفيديو.");
-    }
-    if (prediction.status !== "succeeded") {
-      return res.status(502).json({
-        error: prediction.status === "failed" ? "فشل مزود الفيديو في إنشاء المقطع." : "استغرق إنشاء الفيديو وقتاً أطول من المتوقع. حاول مجدداً."
-      });
-    }
-    const output = Array.isArray(prediction.output) ? prediction.output[0] : prediction.output;
-    if (typeof output !== "string") {
-      return res.status(502).json({ error: "لم يرجع مزود الفيديو رابطاً صالحاً." });
-    }
-    res.json({ video: output });
+    res.json({ id: prediction.id, status: prediction.status });
   } catch (error) {
     console.error("Video generation error:", error);
-    res.status(500).json({ error: error.message || "حدث خطأ أثناء إنشاء الفيديو." });
+    res.status(500).json({ error: "حدث خطأ أثناء بدء إنشاء الفيديو." });
+  }
+});
+
+app.get("/api/generate-video/:id", async (req, res) => {
+  try {
+    const token = process.env.REPLICATE_API_TOKEN;
+    if (!token) return res.status(503).json({ error: "خدمة الفيديو غير مهيأة." });
+    const response = await fetch(`https://api.replicate.com/v1/predictions/${encodeURIComponent(req.params.id)}`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    });
+    const prediction = await response.json();
+    if (!response.ok) return res.status(502).json({ error: "تعذر جلب حالة الفيديو." });
+    const output = Array.isArray(prediction.output) ? prediction.output[0] : prediction.output;
+    res.json({ status: prediction.status, video: prediction.status === "succeeded" ? output : null,
+      error: prediction.status === "failed" ? "فشل مزود الفيديو في إنشاء المقطع." : null });
+  } catch (error) {
+    res.status(500).json({ error: "تعذر متابعة إنشاء الفيديو." });
   }
 });
 
