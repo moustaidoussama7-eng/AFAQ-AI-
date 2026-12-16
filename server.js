@@ -354,6 +354,9 @@ app.post("/api/generate-image", async (req, res) => {
 
     // FLUX.2 [dev] supports multipart input, controllable steps and guidance.
     const model = (process.env.CLOUDFLARE_IMAGE_MODEL || "@cf/black-forest-labs/flux-2-dev").trim();
+    if (!/^@cf\/[a-z0-9-]+\/[a-z0-9.-]+$/i.test(model)) {
+      return res.status(503).json({ error: "اسم نموذج الصور غير صالح في CLOUDFLARE_IMAGE_MODEL." });
+    }
     const form = new FormData();
     form.append("prompt", imagePrompt);
     form.append("width", "1024");
@@ -364,7 +367,7 @@ app.post("/api/generate-image", async (req, res) => {
     let response;
     try {
       response = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`,
+        `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`,
         {
           method: "POST",
           headers: { "Authorization": `Bearer ${token}` },
