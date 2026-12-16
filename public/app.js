@@ -24,6 +24,7 @@ function addMessage(content, type) {
 
 function resetChat() {
   history = [];
+  saveConversationHistory();
   chat.innerHTML = "";
   if (welcome) chat.appendChild(welcome);
   input.focus();
@@ -34,6 +35,9 @@ document.getElementById("newChatTop")?.addEventListener("click", resetChat);
 
 document.getElementById("themeBtn")?.addEventListener("click", () => {
   document.body.classList.toggle("light");
+  localStorage.setItem("afaq-theme", document.body.classList.contains("light") ? "light" : "dark");
+  const themeSetting = document.getElementById("settingTheme");
+  if (themeSetting) themeSetting.value = document.body.classList.contains("light") ? "light" : "dark";
 });
 
 document.getElementById("menuBtn")?.addEventListener("click", () => {
@@ -195,6 +199,7 @@ async function sendMessage(message) {
       if (history.length > 20) {
         history = history.slice(-20);
       }
+      saveConversationHistory();
     }
 
     loading.textContent = reply;
@@ -326,3 +331,108 @@ generateImageBtn?.addEventListener("click", async () => {
     generateImageBtn.textContent = "🎨 توليد صورة";
   }
 });
+
+
+// ===== AFAQ AI SETTINGS & LOCAL PREFERENCES =====
+const settingsDialog = document.getElementById("settingsDialog");
+const settingsBtn = document.getElementById("settingsBtn");
+const closeSettings = document.getElementById("closeSettings");
+const settingTheme = document.getElementById("settingTheme");
+const settingLanguage = document.getElementById("settingLanguage");
+const fontSizeSetting = document.getElementById("fontSizeSetting");
+const fontSizeValue = document.getElementById("fontSizeValue");
+const saveHistorySetting = document.getElementById("saveHistorySetting");
+
+function saveConversationHistory() {
+  try {
+    if (localStorage.getItem("afaq-save-history") === "false") {
+      localStorage.removeItem("afaq-chat-history");
+      return;
+    }
+    localStorage.setItem("afaq-chat-history", JSON.stringify(history.slice(-20)));
+  } catch (error) {
+    console.warn("Could not save local chat history:", error);
+  }
+}
+
+function applyFontSize(value) {
+  const size = Math.min(20, Math.max(12, Number(value) || 13));
+  document.documentElement.style.setProperty("--afaq-font-size", size + "px");
+  if (fontSizeValue) fontSizeValue.textContent = size;
+}
+
+function openSettings() {
+  if (!settingsDialog) return;
+  settingTheme.value = document.body.classList.contains("light") ? "light" : "dark";
+  settingLanguage.value = language?.value || "ar";
+  fontSizeSetting.value = localStorage.getItem("afaq-font-size") || "13";
+  fontSizeValue.textContent = fontSizeSetting.value;
+  saveHistorySetting.checked = localStorage.getItem("afaq-save-history") !== "false";
+  if (typeof settingsDialog.showModal === "function") settingsDialog.showModal();
+  else settingsDialog.setAttribute("open", "");
+}
+
+settingsBtn?.addEventListener("click", openSettings);
+closeSettings?.addEventListener("click", () => settingsDialog.close());
+settingsDialog?.addEventListener("click", event => {
+  if (event.target === settingsDialog) settingsDialog.close();
+});
+
+fontSizeSetting?.addEventListener("input", () => applyFontSize(fontSizeSetting.value));
+
+document.getElementById("saveSettings")?.addEventListener("click", () => {
+  const isLight = settingTheme.value === "light";
+  document.body.classList.toggle("light", isLight);
+  localStorage.setItem("afaq-theme", isLight ? "light" : "dark");
+  localStorage.setItem("afaq-font-size", fontSizeSetting.value);
+  applyFontSize(fontSizeSetting.value);
+
+  if (language && language.value !== settingLanguage.value) {
+    language.value = settingLanguage.value;
+    language.dispatchEvent(new Event("change"));
+  }
+
+  localStorage.setItem("afaq-language", settingLanguage.value);
+  localStorage.setItem("afaq-save-history", saveHistorySetting.checked ? "true" : "false");
+  if (saveHistorySetting.checked) saveConversationHistory();
+  else localStorage.removeItem("afaq-chat-history");
+
+  settingsDialog.close();
+});
+
+document.getElementById("clearHistoryBtn")?.addEventListener("click", () => {
+  if (!confirm("هل تريد حذف سجل المحادثات المحفوظ على هذا الجهاز؟")) return;
+  history = [];
+  localStorage.removeItem("afaq-chat-history");
+  chat.querySelectorAll(".message").forEach(message => message.remove());
+  if (welcome && !welcome.isConnected) chat.appendChild(welcome);
+  alert("تم حذف سجل المحادثات المحفوظ على هذا الجهاز.");
+});
+
+(function restorePreferences() {
+  const theme = localStorage.getItem("afaq-theme");
+  if (theme) document.body.classList.toggle("light", theme === "light");
+
+  const savedLanguage = localStorage.getItem("afaq-language");
+  if (savedLanguage && language) {
+    language.value = savedLanguage;
+    language.dispatchEvent(new Event("change"));
+  }
+
+  const savedFontSize = localStorage.getItem("afaq-font-size") || "13";
+  applyFontSize(savedFontSize);
+
+  if (localStorage.getItem("afaq-save-history") !== "false") {
+    try {
+      const saved = JSON.parse(localStorage.getItem("afaq-chat-history") || "[]");
+      if (Array.isArray(saved)) {
+        history = saved.filter(item =>
+          item && ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        ).slice(-20);
+      }
+    } catch {
+      history = [];
+    }
+  }
+})();
