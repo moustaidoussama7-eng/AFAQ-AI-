@@ -234,7 +234,7 @@ app.post("/api/analyze-file", upload.single("file"), async (req, res) => {
       userContent = [
         {
           type: "text",
-          text: "اسم الصورة: " + req.file.originalname + "\\n\\nالمطلوب: " + question
+          text: "اسم الصورة: " + req.file.originalname + "\n\nالمطلوب: " + question
         },
         {
           type: "image_url",
@@ -252,8 +252,8 @@ app.post("/api/analyze-file", upload.single("file"), async (req, res) => {
 
       userContent =
         "اسم الملف: " + req.file.originalname +
-        "\\n\\nالمطلوب: " + question +
-        "\\n\\nمحتوى الملف:\\n" +
+        "\n\nالمطلوب: " + question +
+        "\n\nمحتوى الملف:\n" +
         extractedText.slice(0, 15000);
     }
 
