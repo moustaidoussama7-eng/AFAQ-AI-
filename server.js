@@ -316,7 +316,7 @@ app.post("/api/generate-image", async (req, res) => {
     // FLUX follows English prompts more consistently. Translate Arabic descriptions
     // faithfully before generation, without inventing extra objects or details.
     let imagePrompt = prompt.trim();
-    if (/[\\u0600-\\u06FF]/.test(imagePrompt) && process.env.AI_API_KEY) {
+    if (/[\u0600-\u06FF]/.test(imagePrompt) && process.env.AI_API_KEY) {
       try {
         const translated = await askAI([
           {
