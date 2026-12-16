@@ -1,116 +1,46 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090d19">
-  <meta name="description" content="AFAQ AI - Intelligence Without Borders">
-  <title>AFAQ AI | آفاق</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=5">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0a12"><meta name="description" content="أفق AI — مساحة ذكية للتعلم والعمل والإبداع">
+<title>أُفُق AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-icon">A</div>
-      <div>AFAQ <span>AI</span></div>
-    </div>
-    <button class="new-chat" id="newChat">＋ محادثة جديدة</button>
-    <div class="side-label">مساحة العمل</div>
-    <button class="side-link active">✦ مساعد آفاق</button>
-    <button class="side-link" id="filesShortcut">▤ ملفاتي</button>
-    <button class="side-link" id="historyShortcut">◷ المحادثات</button>
-    <div class="side-bottom">
-      <button class="side-link" id="themeBtn">◐ تغيير المظهر</button>
-      <button class="side-link" id="settingsBtn">⚙ الإعدادات</button>
-      <select id="language">
-        <option value="ar">العربية</option>
-        <option value="fr">Français</option>
-        <option value="en">English</option>
-      </select>
-      <div class="brand-footer">INTELLIGENCE WITHOUT BORDERS</div>
-    </div>
-  </aside>
-
-  <main class="main">
-    <header class="topbar">
-      <button id="menuBtn" class="menu">☰</button>
-      <div class="top-title">AFAQ <span>AI</span></div>
-      <div class="top-actions">
-        <span class="online-dot"></span>
-        <span>متصل</span>
-        <button id="newChatTop">＋</button>
-      </div>
-    </header>
-
-    <section class="chat" id="chat">
-      <div class="welcome" id="welcome">
-        <div class="welcome-symbol">A</div>
-        <div class="eyebrow">INTELLIGENCE WITHOUT BORDERS</div>
-        <h1>مرحباً بك في <span>AFAQ AI</span></h1>
-        <p>آفاقك نحو المعرفة والإبداع والابتكار.<br>كيف يمكنني مساعدتك اليوم؟</p>
-        <div class="suggestions">
-          <button class="suggestion">✧ اشرح لي موضوعاً بالتفصيل</button>
-          <button class="suggestion">✎ ساعدني في الكتابة</button>
-          <button class="suggestion">⌘ اكتب لي برنامجاً</button>
-          <button class="suggestion">▤ حلل لي ملفاً</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="composer-area">
-      <div id="filePreview" class="file-preview" hidden></div>
-      <form id="chatForm" class="composer">
-        <div class="composer-tools">
-          <label class="tool-button" for="fileInput" title="إرفاق ملف">＋</label>
-          <input id="fileInput" type="file" hidden accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp">
-          <button type="button" id="generateImageBtn" class="tool-button" title="توليد صورة">▧</button>
-          <button type="button" id="voiceBtn" class="tool-button" title="التحدث">🎙</button>
-        </div>
-        <textarea id="message" rows="1" placeholder="اكتب رسالتك إلى آفاق..."></textarea>
-        <button id="sendBtn" type="submit" title="إرسال">↑</button>
-      </form>
-      <p class="disclaimer">AFAQ AI — Intelligence Without Borders</p>
-    </section>
-  </main>
-
-  <dialog id="settingsDialog" class="settings-dialog">
-    <div class="settings-head">
-      <h2>إعدادات آفاق</h2>
-      <button id="closeSettings" type="button">×</button>
-    </div>
-    <div class="settings-body">
-      <label>المظهر
-        <select id="settingTheme">
-          <option value="dark">داكن</option>
-          <option value="light">فاتح</option>
-        </select>
-      </label>
-      <label>اللغة
-        <select id="settingLanguage">
-          <option value="ar">العربية</option>
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-        </select>
-      </label>
-      <label>حجم الخط
-        <input id="fontSizeSetting" type="range" min="12" max="20" value="14">
-        <span id="fontSizeValue">14</span>
-      </label>
-      <label class="history-setting">
-        حفظ المحادثات
-        <input id="saveHistorySetting" type="checkbox" checked>
-      </label>
-      <button id="clearHistoryBtn" class="danger-setting">حذف سجل المحادثات</button>
-    </div>
-    <div class="settings-footer">
-      <button id="saveSettings" class="settings-save">حفظ الإعدادات</button>
-    </div>
-  </dialog>
-
-  <script src="/app.js?v=4"></script>
-</body>
-</html>
+<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="brand-mark">أ</div><div><b>أُفُق <span>AI</span></b><small>ذكاء بلا حدود</small></div><button class="icon-btn mobile-close" id="closeSidebar" aria-label="إغلاق">×</button></div>
+<button class="new-chat" id="newChat"><span>＋</span> محادثة جديدة</button>
+<div class="side-label">مساحة العمل</div>
+<nav class="nav">
+<button class="nav-item active" data-view="home"><span>⌂</span> الرئيسية</button>
+<button class="nav-item" data-view="tools"><span>✧</span> الأدوات الذكية</button>
+<button class="nav-item" data-view="library"><span>▤</span> مكتبتي</button>
+<button class="nav-item" data-view="history"><span>◷</span> سجل المحادثات</button>
+</nav>
+<div class="side-label history-label">محادثاتك الأخيرة</div><div id="recentChats" class="recent-chats"></div>
+<div class="sidebar-bottom"><div class="status-line"><i></i><span id="serviceStatus">جارٍ فحص الخدمات...</span></div><button class="nav-item" data-view="settings"><span>⚙</span> الإعدادات</button><div class="profile"><div class="avatar">أ</div><div><b>مساحة شخصية</b><small>مرحباً بك في أفق</small></div><button class="icon-btn" data-view="help">؟</button></div></div>
+</aside>
+<div class="scrim" id="scrim"></div>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="icon-btn menu-btn" id="openSidebar">☰</button><span class="crumb">أُفُق AI <span>/</span> <b id="pageName">الرئيسية</b></span></div><div class="top-actions"><span class="model-pill"><i></i> المساعد الذكي</span><button class="icon-btn" id="themeToggle" title="تغيير المظهر">◐</button><button class="lang-btn" id="langToggle">EN</button></div></header>
+<section class="view active" id="view-home">
+<div class="hero"><div class="eyebrow"><span class="spark">✦</span> مساحة واحدة، آفاق لا محدودة</div><h1>أهلاً بك في <em>أُفُق</em></h1><p>ما الذي ترغب في إنجازه اليوم؟ ابدأ بسؤال، فكرة، أو ملف وسنساعدك على تحويله إلى نتيجة.</p></div>
+<div class="composer-wrap"><div id="attachmentPreview" class="attachment-preview"></div><textarea id="messageInput" rows="1" placeholder="اكتب سؤالك أو فكرتك هنا..."></textarea><div class="composer-bottom"><div class="composer-tools"><label class="tool-btn" for="fileInput" title="إرفاق ملف">＋ <span>إرفاق</span></label><input id="fileInput" type="file" hidden accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.pptx,.jpg,.jpeg,.png,.webp"><button class="tool-btn" id="voiceBtn" title="إملاء صوتي">♩ <span>صوت</span></button><span class="attach-hint">PDF · DOCX · TXT · CSV · صور · حتى 4MB</span></div><button class="send-btn" id="sendBtn" aria-label="إرسال">↑</button></div></div>
+<div class="quick-prompts"><button data-prompt="اشرح لي هذا الموضوع بطريقة مبسطة مع أمثلة">✧ اشرح لي موضوعاً</button><button data-prompt="ساعدني في إعداد خطة دراسة منظمة">▦ خطة دراسة</button><button data-prompt="ترجم النص التالي مع الحفاظ على المعنى والأسلوب">文 ترجمة</button><button data-prompt="ساعدني في كتابة نص احترافي وواضح">✎ كتابة وتحرير</button></div>
+<div class="section-heading"><div><span class="eyebrow">اكتشف إمكانياتك</span><h2>ماذا يمكننا أن نفعل معاً؟</h2></div></div>
+<div class="feature-grid"><button class="feature-card" data-prompt="ساعدني على فهم مفهوم صعب خطوة بخطوة"><span class="feature-icon violet">◈</span><b>التعلم والمعرفة</b><small>افهم المفاهيم، تدرب، واكتشف أفكاراً جديدة.</small><span class="card-arrow">↗</span></button><button class="feature-card" data-prompt="ساعدني في كتابة وتحسين نص احترافي"><span class="feature-icon gold">✎</span><b>الكتابة والإبداع</b><small>اكتب، حرر، ترجم، وابتكر محتوى مميزاً.</small><span class="card-arrow">↗</span></button><button class="feature-card" data-prompt="ساعدني في كتابة كود وشرح طريقة عمله"><span class="feature-icon blue">&lt;/&gt;</span><b>البرمجة والتقنية</b><small>حلل الشيفرات وافهم الأخطاء وابنِ مشاريعك.</small><span class="card-arrow">↗</span></button><button class="feature-card" data-tool="image"><span class="feature-icon pink">▧</span><b>استوديو الصور</b><small>حوّل وصفك إلى صورة عند تفعيل خدمة التوليد.</small><span class="card-arrow">↗</span></button></div>
+<div class="disclaimer">قد يخطئ الذكاء الاصطناعي. تحقق من المعلومات المهمة، ولا تعتبر الإجابات الطبية أو القانونية أو المالية بديلاً عن المختص.</div>
+</section>
+<section class="view chat-view" id="view-chat"><div class="chat-heading"><div><span class="eyebrow">مساحة حوارك</span><h2 id="chatTitle">محادثة جديدة</h2></div><button class="subtle-btn" id="renameChat">✎ إعادة تسمية</button></div><div class="messages" id="messages"></div><div class="chat-composer"><textarea id="chatInput" rows="1" placeholder="اكتب رسالتك..."></textarea><button class="send-btn" id="chatSend">↑</button></div><div class="chat-footnote">أفق AI قد يقدم معلومات غير دقيقة؛ راجع المصادر في الأمور المهمة.</div></section>
+<section class="view" id="view-tools"><div class="page-intro"><span class="eyebrow">مساحة العمل</span><h1>الأدوات الذكية</h1><p>اختر الأداة المناسبة لمهمتك.</p></div><div class="tool-grid"><button class="tool-card" data-tool="image"><span class="feature-icon pink">▧</span><b>توليد الصور</b><small>أنشئ صورة من وصف نصي عبر خدمة متصلة.</small></button><button class="tool-card" data-tool="file"><span class="feature-icon blue">▤</span><b>تحليل الملفات</b><small>استخرج الأفكار والمعلومات من مستنداتك.</small></button><button class="tool-card" data-prompt="ترجم النص التالي إلى اللغة التي أحددها مع الحفاظ على المعنى:"><span class="feature-icon gold">文</span><b>الترجمة</b><small>ترجمة وصياغة بلغات متعددة.</small></button><button class="tool-card" data-prompt="ساعدني على وضع خطة عملية ومقسمة إلى خطوات من أجل:"><span class="feature-icon violet">⌁</span><b>التخطيط</b><small>حوّل الأهداف إلى خطوات قابلة للتنفيذ.</small></button></div><div id="imageTool" class="tool-panel hidden"><div class="panel-head"><div><span class="eyebrow">استوديو أفق</span><h2>توليد صورة</h2></div><button class="subtle-btn" id="closeImageTool">إغلاق ×</button></div><textarea id="imagePrompt" placeholder="صف الصورة التي تريد إنشاءها بالتفصيل..."></textarea><div class="panel-actions"><span id="imageStatus" class="muted">يتطلب ربط Cloudflare Workers AI</span><button class="primary-btn" id="generateImage">✦ أنشئ الصورة</button></div><div id="generatedImage"></div></div></section>
+<section class="view" id="view-library"><div class="page-intro"><span class="eyebrow">ملفاتك ومخرجاتك</span><h1>مكتبتي</h1><p>الملفات التي تختارها للتحليل تظهر هنا أثناء الجلسة.</p></div><label class="upload-drop" for="libraryUpload"><span>＋</span><b>أضف ملفاً للتحليل</b><small>PDF، DOCX، XLSX، CSV، TXT أو صورة — 4MB كحد أقصى</small></label><input id="libraryUpload" type="file" hidden accept=".pdf,.docx,.xlsx,.xls,.csv,.txt,.pptx,.jpg,.jpeg,.png,.webp"><div id="libraryList" class="library-list"><div class="empty-state">لا توجد ملفات مضافة بعد.</div></div></section>
+<section class="view" id="view-history"><div class="page-intro"><span class="eyebrow">العودة إلى أفكارك</span><h1>سجل المحادثات</h1><p>ابحث في محادثاتك المحفوظة على هذا الجهاز.</p></div><input class="search-input" id="historySearch" placeholder="⌕ ابحث في المحادثات..."><div id="historyList" class="history-list"></div></section>
+<section class="view" id="view-settings"><div class="page-intro"><span class="eyebrow">تجربتك كما تحبها</span><h1>الإعدادات</h1><p>تحكم في اللغة والمظهر وتفضيلات الاستخدام.</p></div><div class="settings-card"><div><b>لغة الواجهة</b><small>اختر لغة التطبيق واتجاه العرض.</small></div><select id="languageSelect"><option value="ar">العربية</option><option value="en">English</option></select></div><div class="settings-card"><div><b>المظهر</b><small>اختر المظهر المناسب لك.</small></div><select id="themeSelect"><option value="dark">داكن</option><option value="light">فاتح</option></select></div><div class="settings-card"><div><b>حجم الخط</b><small>حسّن سهولة القراءة.</small></div><select id="fontSelect"><option value="normal">عادي</option><option value="large">كبير</option></select></div><div class="settings-card"><div><b>الخصوصية المحلية</b><small>حذف سجل المحادثات المحفوظ على هذا الجهاز.</small></div><button class="danger-btn" id="clearData">حذف بياناتي المحلية</button></div><div class="disclaimer">لا يتطلب الإصدار الحالي حساباً. تحفظ المحادثات محلياً في متصفح هذا الجهاز. لا ترفع معلومات شديدة الحساسية.</div></section>
+<section class="view" id="view-help"><div class="page-intro"><span class="eyebrow">مركز المساعدة</span><h1>كيف يعمل أفق؟</h1><p>أفق واجهة تربطك بخدمات ذكاء اصطناعي خارجية عند إعدادها.</p></div><div class="help-card"><b>المحادثة</b><p>ترسل رسالتك إلى الخادم، الذي يتصل بمزود النموذج المحدد في إعدادات البيئة.</p><b>الملفات</b><p>يمكن تحليل PDF وDOCX وXLSX وCSV وTXT وPPTX والصور ضمن حد 4MB في النسخة الحالية.</p><b>توليد الصور</b><p>يتطلب إعداد CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN على الخادم. لا يتم إنشاء صور وهمية عند غياب الإعداد.</p><b>الخصوصية</b><p>المحادثات تحفظ محلياً على الجهاز. الملفات المرفوعة تمر عبر الخادم للتحليل ولا توفر هذه النسخة حسابات أو مزامنة سحابية.</p></div></section>
+<footer class="footer">أُفُق AI <span>•</span> ذكاء يساعدك على رؤية أبعد</footer>
+</main></div>
+<script src="/app.js" defer></script>
+</body></html>
