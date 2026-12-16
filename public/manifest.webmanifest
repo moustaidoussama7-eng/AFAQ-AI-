@@ -1,0 +1,20 @@
+{
+  "name": "AFAQ AI — أفق",
+  "short_name": "أفق AI",
+  "description": "ذكاء بلا حدود — مساعدك الذكي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0a12",
+  "theme_color": "#0b0a12",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
