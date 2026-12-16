@@ -4,54 +4,91 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
+  <meta name="theme-color" content="#101426">
   <meta name="description" content="AFAQ AI - Intelligence Without Borders">
-  <title>AFAQ AI</title>
-  <link rel="stylesheet" href="style.css">
+  <title>AFAQ AI | آفاق</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
   <aside class="sidebar" id="sidebar">
-    <div class="brand">AFAQ <span>AI</span></div>
-    <button id="newChat" class="new-chat">+ محادثة جديدة</button>
+    <div class="brand">
+      <span class="brand-icon">A</span>
+      <span>AFAQ <b>AI</b></span>
+    </div>
+
+    <button id="newChat" class="new-chat">＋ محادثة جديدة</button>
+
+    <div class="side-label">مساحة العمل</div>
+    <div class="side-links">
+      <button class="side-link active">✦ مساعد آفاق</button>
+      <button class="side-link">▤ ملفاتي</button>
+      <button class="side-link">◷ المحادثات</button>
+    </div>
+
     <div class="side-bottom">
-      <button id="themeBtn">تغيير المظهر</button>
+      <button id="themeBtn" class="side-link">◐ تغيير المظهر</button>
+      <label class="side-label" for="language">اللغة</label>
       <select id="language">
         <option value="ar">العربية</option>
         <option value="fr">Français</option>
         <option value="en">English</option>
       </select>
-      <small>INTELLIGENCE WITHOUT BORDERS</small>
+      <div class="brand-footer">INTELLIGENCE WITHOUT BORDERS</div>
     </div>
   </aside>
 
   <main class="main">
-    <header>
+    <header class="topbar">
       <button id="menuBtn" class="menu">☰</button>
-      <strong>AFAQ AI</strong>
-      <span class="status">● AI Assistant</span>
+      <div class="top-title">AFAQ AI <span>● متصل</span></div>
+      <div class="top-actions">
+        <button id="newChatTop" title="محادثة جديدة">＋</button>
+      </div>
     </header>
 
     <section class="chat" id="chat">
       <div class="welcome" id="welcome">
-        <div class="logo">A</div>
-        <h1>مرحباً بك في AFAQ AI</h1>
-        <p>ذكاء اصطناعي بلا حدود. كيف يمكنني مساعدتك؟</p>
+        <div class="welcome-symbol">✦</div>
+        <div class="eyebrow">INTELLIGENCE WITHOUT BORDERS</div>
+        <h1>مرحباً بك في <span>AFAQ AI</span></h1>
+        <p>مساحتك الذكية للإبداع والتعلم والإنجاز.<br>كيف يمكنني مساعدتك اليوم؟</p>
+
         <div class="suggestions">
-          <button class="suggestion">اشرح لي موضوعاً</button>
-          <button class="suggestion">ساعدني في الكتابة</button>
-          <button class="suggestion">اكتب لي برنامجاً</button>
+          <button class="suggestion">✧ اشرح لي موضوعاً</button>
+          <button class="suggestion">✎ ساعدني في الكتابة</button>
+          <button class="suggestion">⌘ اكتب لي كوداً</button>
+          <button class="suggestion">▤ لخّص لي ملفاً</button>
         </div>
       </div>
     </section>
 
-    <form id="chatForm" class="composer">
-      <textarea id="message" rows="1"
-        placeholder="اكتب رسالتك هنا..." required></textarea>
-      <button id="sendBtn" type="submit">↑</button>
-    </form>
-    <p class="disclaimer">قد يخطئ AFAQ AI، تحقق من المعلومات المهمة.</p>
+    <section class="composer-area">
+      <form id="chatForm" class="composer">
+        <div class="composer-tools">
+          <label class="tool-button" for="fileInput" title="إرفاق ملف">＋</label>
+          <input id="fileInput" type="file" hidden
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.mp3,.wav,.mp4,.webm">
+
+          <button type="button" id="imageBtn" class="tool-button" title="إرفاق صورة">▧</button>
+          <button type="button" id="voiceBtn" class="tool-button" title="المحادثة الصوتية">🎙</button>
+        </div>
+
+        <textarea id="message" rows="1"
+          placeholder="اكتب رسالتك إلى آفاق..." required></textarea>
+
+        <button id="sendBtn" type="submit" title="إرسال">↑</button>
+      </form>
+
+      <div id="filePreview" class="file-preview"></div>
+      <p class="disclaimer">قد يخطئ الذكاء الاصطناعي. تحقق من المعلومات المهمة.</p>
+    </section>
   </main>
 
-  <script src="app.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
