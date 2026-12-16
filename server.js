@@ -295,12 +295,21 @@ app.post("/api/generate-image", async (req, res) => {
       });
     }
 
-    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
-    const token = process.env.CLOUDFLARE_API_TOKEN;
+    // Cloudflare Account IDs are 32-character hexadecimal identifiers.
+    // Trim environment values and reject token-like or malformed IDs before
+    // constructing the provider URL, so configuration mistakes are explicit.
+    const accountId = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+    const token = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
 
     if (!accountId || !token) {
       return res.status(503).json({
-        error: "توليد الصور يحتاج إعداد CLOUDFLARE_ACCOUNT_ID و CLOUDFLARE_API_TOKEN في Vercel."
+        error: "توليد الصور غير مهيأ: تحقق من وجود CLOUDFLARE_ACCOUNT_ID وCLOUDFLARE_API_TOKEN في Vercel ضمن Production."
+      });
+    }
+
+    if (!/^[a-f0-9]{32}$/i.test(accountId)) {
+      return res.status(503).json({
+        error: "قيمة CLOUDFLARE_ACCOUNT_ID غير صحيحة. يجب إدخال Account ID المكوّن من 32 حرفاً ورقماً سداسياً من Cloudflare، وليس API Token."
       });
     }
 
