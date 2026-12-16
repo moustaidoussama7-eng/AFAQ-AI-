@@ -9,6 +9,8 @@ const state = {
   chats: read('afaq-chats', []),
   current: null,
   attachment: null,
+  chatAttachment: null,
+  chatMode: 'chat',
   library: read('afaq-library', [])
 };
 const labels = {
@@ -102,7 +104,7 @@ function showTyping(message){
 }
 async function sendMessage(raw){
  const message=String(raw||'').trim();if(!message)return;
- if(isImagePrompt(message)){await sendImageRequest(message);return;}
+ if(state.chatMode==='image'||isImagePrompt(message)){state.chatMode='chat';$('#chatImageMode')?.setAttribute('aria-pressed','false');await sendImageRequest(message);return;}
  if(!currentChat())createChat();
  addMessage('user',message);setBusy(true);
  const wait=showTyping(state.lang==='ar'?'أفق يفكر الآن…':'AFAQ is thinking…');
@@ -133,12 +135,12 @@ function renderLibrary(){
  b.textContent=f.name;s.textContent=f.date;info.append(b,s);del.className='danger-btn';del.textContent='إزالة';del.onclick=()=>{state.library.splice(i,1);save();renderLibrary();};d.append(info,del);box.append(d);});
 }
 function rememberFile(file){state.library.unshift({name:file.name,date:new Date().toLocaleString()});save();renderLibrary();}
-async function analyzeFile(file){
+async function analyzeFile(file, question='حلل هذا الملف واشرح محتواه واستخرج أهم المعلومات.'){
  if(!file)return;if(file.size>4*1024*1024){alert('الحد الأقصى الحالي لحجم الملف هو 4MB.');return;}
  if(file.type.startsWith('video/')){await acceptVideo(file);return;}
  rememberFile(file);if(!currentChat())createChat();navigate('chat');
- addMessage('user','📎 '+file.name+' — حلل هذا الملف من فضلك.');
- const wait=showTyping('جارٍ تحليل الملف…'),form=new FormData();form.append('file',file);form.append('question','حلل هذا الملف واشرح محتواه واستخرج أهم المعلومات.');
+ addMessage('user','📎 '+file.name+' — '+question);
+ const wait=showTyping('جارٍ تحليل الملف…'),form=new FormData();form.append('file',file);form.append('question',question);
  try{const d=await api('/api/analyze-file',{method:'POST',body:form});wait.remove();addMessage('assistant',d.reply);}
  catch(e){wait.remove();addMessage('assistant','تعذر تحليل الملف: '+e.message);}
 }
@@ -162,7 +164,10 @@ $$('[data-view]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.v
 $('#newChat')?.addEventListener('click',createChat);
 $('#sendBtn')?.addEventListener('click',sendFromHome);
 $('#messageInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendFromHome();}});
-$('#chatSend')?.addEventListener('click',()=>{const input=$('#chatInput'),v=input?.value||'';if(input)input.value='';sendMessage(v);});
+$('#chatSend')?.addEventListener('click',()=>{const input=$('#chatInput'),v=input?.value||'';if(state.chatAttachment){const file=state.chatAttachment;state.chatAttachment=null;$('#chatAttachmentPreview')?.replaceChildren();if(input)input.value='';analyzeFile(file,v.trim()||'حلل هذا الملف واشرح محتواه واستخرج أهم المعلومات.');return;}if(input)input.value='';sendMessage(v);});
+$('#chatAttachBtn')?.addEventListener('click',()=>$('#chatFileInput')?.click());
+$('#chatFileInput')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(file){if(file.size>4*1024*1024){alert('الحد الأقصى الحالي لحجم الملف هو 4MB.');}else{state.chatAttachment=file;const box=$('#chatAttachmentPreview');box?.replaceChildren(document.createTextNode('📎 '+file.name+' '));const remove=document.createElement('button');remove.type='button';remove.className='subtle-btn';remove.textContent='إزالة';remove.onclick=()=>{state.chatAttachment=null;box?.replaceChildren();};box?.append(remove);}}e.target.value='';});
+$('#chatImageMode')?.addEventListener('click',()=>{state.chatMode=state.chatMode==='image'?'chat':'image';const active=state.chatMode==='image';$('#chatImageMode')?.setAttribute('aria-pressed',String(active));$('#chatInput').placeholder=active?'صف الصورة التي تريد إنشاءها...':'اكتب رسالتك...';});
 $('#chatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#chatSend')?.click();}});
 $$('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{navigate('home');$('#messageInput').value=b.dataset.prompt;$('#messageInput').focus();}));
 function showImageTool(){navigate('tools');$('#videoTool')?.classList.add('hidden');$('#imageTool')?.classList.remove('hidden');$('#imagePrompt')?.focus();}
