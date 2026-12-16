@@ -54,7 +54,7 @@ async function askAI(messages) {
     ? baseUrl
     : `${baseUrl}/chat/completions`;
 
-  const model = (process.env.AI_MODEL || "openai/gpt-4o-mini").trim();
+  const model = (process.env.AI_MODEL || "openai/gpt-4.1-mini").trim();
   let response;
 
   try {
