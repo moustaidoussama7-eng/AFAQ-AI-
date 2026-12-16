@@ -102,6 +102,8 @@ function renderFilePreview() {
   }
 }
 
+renderFilePreview();
+
 fileInput?.addEventListener("change", () => {
   const file = fileInput.files?.[0] || null;
   if (!file) {
