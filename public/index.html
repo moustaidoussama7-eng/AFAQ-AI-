@@ -4,175 +4,113 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101010">
+  <meta name="theme-color" content="#090d19">
   <meta name="description" content="AFAQ AI - Intelligence Without Borders">
   <title>AFAQ AI | آفاق</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/style.css?v=4">
 </head>
-
 <body>
-
   <aside class="sidebar" id="sidebar">
     <div class="brand">
-      <span class="brand-icon">A</span>
-      <span>AFAQ <b>AI</b></span>
+      <div class="brand-icon">A</div>
+      <div>AFAQ <span>AI</span></div>
     </div>
-
-    <button id="newChat" class="new-chat">＋ محادثة جديدة</button>
-
+    <button class="new-chat" id="newChat">＋ محادثة جديدة</button>
     <div class="side-label">مساحة العمل</div>
-
-    <div class="side-links">
-      <button class="side-link active">✦ مساعد آفاق</button>
-      <button class="side-link">▤ ملفاتي</button>
-      <button class="side-link">◷ المحادثات</button>
-    </div>
-
+    <button class="side-link active">✦ مساعد آفاق</button>
+    <button class="side-link" id="filesShortcut">▤ ملفاتي</button>
+    <button class="side-link" id="historyShortcut">◷ المحادثات</button>
     <div class="side-bottom">
-      <button id="themeBtn" class="side-link">◐ تغيير المظهر</button>
-      <button id="settingsBtn" class="side-link" type="button">⚙ الإعدادات</button>
-
-      <label class="side-label" for="language">اللغة</label>
-
+      <button class="side-link" id="themeBtn">◐ تغيير المظهر</button>
+      <button class="side-link" id="settingsBtn">⚙ الإعدادات</button>
       <select id="language">
         <option value="ar">العربية</option>
         <option value="fr">Français</option>
         <option value="en">English</option>
       </select>
-
       <div class="brand-footer">INTELLIGENCE WITHOUT BORDERS</div>
     </div>
   </aside>
 
   <main class="main">
-
     <header class="topbar">
       <button id="menuBtn" class="menu">☰</button>
-
-      <div class="top-title">
-        AFAQ AI <span>● متصل</span>
-      </div>
-
+      <div class="top-title">AFAQ <span>AI</span></div>
       <div class="top-actions">
-        <button id="newChatTop" title="محادثة جديدة">＋</button>
+        <span class="online-dot"></span>
+        <span>متصل</span>
+        <button id="newChatTop">＋</button>
       </div>
     </header>
 
     <section class="chat" id="chat">
-
       <div class="welcome" id="welcome">
-        <div class="welcome-symbol">✦</div>
-
+        <div class="welcome-symbol">A</div>
         <div class="eyebrow">INTELLIGENCE WITHOUT BORDERS</div>
-
         <h1>مرحباً بك في <span>AFAQ AI</span></h1>
-
-        <p>
-          مساحتك الذكية للإبداع والتعلم والإنجاز.
-          <br>
-          كيف يمكنني مساعدتك اليوم؟
-        </p>
-
+        <p>آفاقك نحو المعرفة والإبداع والابتكار.<br>كيف يمكنني مساعدتك اليوم؟</p>
         <div class="suggestions">
-          <button class="suggestion">✧ اشرح لي موضوعاً</button>
+          <button class="suggestion">✧ اشرح لي موضوعاً بالتفصيل</button>
           <button class="suggestion">✎ ساعدني في الكتابة</button>
-          <button class="suggestion">⌘ اكتب لي كوداً</button>
-          <button class="suggestion">▤ لخّص لي ملفاً</button>
+          <button class="suggestion">⌘ اكتب لي برنامجاً</button>
+          <button class="suggestion">▤ حلل لي ملفاً</button>
         </div>
       </div>
-
     </section>
 
     <section class="composer-area">
-
       <div id="filePreview" class="file-preview" hidden></div>
-
       <form id="chatForm" class="composer">
-
         <div class="composer-tools">
-
-          <label
-            class="tool-button"
-            for="fileInput"
-            title="إرفاق ملف أو صورة">
-            📎
-          </label>
-
-          <input
-            id="fileInput"
-            type="file"
-            hidden
-            accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp"
-          >
-
-          <button
-            type="button"
-            id="generateImageBtn"
-            class="tool-button"
-            title="توليد صورة">
-            🎨
-          </button>
-
-          <button
-            type="button"
-            id="voiceBtn"
-            class="tool-button"
-            title="التعرف على الصوت">
-            🎙
-          </button>
-
+          <label class="tool-button" for="fileInput" title="إرفاق ملف">＋</label>
+          <input id="fileInput" type="file" hidden accept=".pdf,.docx,.xlsx,.xls,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp">
+          <button type="button" id="generateImageBtn" class="tool-button" title="توليد صورة">▧</button>
+          <button type="button" id="voiceBtn" class="tool-button" title="التحدث">🎙</button>
         </div>
-
-        <textarea
-          id="message"
-          rows="1"
-          placeholder="اكتب رسالتك إلى آفاق..."
-        ></textarea>
-
-        <button
-          id="sendBtn"
-          type="submit"
-          title="إرسال">
-          ↑
-        </button>
-
+        <textarea id="message" rows="1" placeholder="اكتب رسالتك إلى آفاق..."></textarea>
+        <button id="sendBtn" type="submit" title="إرسال">↑</button>
       </form>
-
-      <p class="disclaimer">
-        قد يخطئ الذكاء الاصطناعي. تحقق من المعلومات المهمة.
-      </p>
-
+      <p class="disclaimer">AFAQ AI — Intelligence Without Borders</p>
     </section>
-
   </main>
 
-  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+  <dialog id="settingsDialog" class="settings-dialog">
     <div class="settings-head">
-      <div><span class="settings-kicker">AFAQ AI</span><h2 id="settingsTitle">الإعدادات</h2></div>
-      <button id="closeSettings" class="settings-close" type="button" aria-label="إغلاق">×</button>
+      <h2>إعدادات آفاق</h2>
+      <button id="closeSettings" type="button">×</button>
     </div>
     <div class="settings-body">
-      <section class="settings-section">
-        <h3>المظهر والتخصيص</h3>
-        <label class="setting-row"><span>الوضع الليلي / النهاري</span><select id="settingTheme"><option value="dark">داكن</option><option value="light">فاتح</option></select></label>
-        <label class="setting-row"><span>لغة التطبيق</span><select id="settingLanguage"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
-        <label class="setting-row setting-column"><span>حجم الخط <b id="fontSizeValue">13</b></span><input id="fontSizeSetting" type="range" min="12" max="20" value="13"></label>
-      </section>
-      <section class="settings-section">
-        <h3>المحادثات والبيانات</h3>
-        <label class="setting-row"><span>حفظ سجل المحادثة على هذا الجهاز</span><input id="saveHistorySetting" type="checkbox" checked></label>
-        <button id="clearHistoryBtn" class="danger-setting" type="button">حذف سجل المحادثة المحفوظ</button>
-      </section>
-      <p class="settings-note">تُحفظ هذه التفضيلات على هذا الجهاز فقط. إعدادات الحساب والمزامنة السحابية ستحتاج إلى نظام حسابات وخادم مخصص.</p>
+      <label>المظهر
+        <select id="settingTheme">
+          <option value="dark">داكن</option>
+          <option value="light">فاتح</option>
+        </select>
+      </label>
+      <label>اللغة
+        <select id="settingLanguage">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label>حجم الخط
+        <input id="fontSizeSetting" type="range" min="12" max="20" value="14">
+        <span id="fontSizeValue">14</span>
+      </label>
+      <label class="history-setting">
+        حفظ المحادثات
+        <input id="saveHistorySetting" type="checkbox" checked>
+      </label>
+      <button id="clearHistoryBtn" class="danger-setting">حذف سجل المحادثات</button>
     </div>
-    <div class="settings-footer"><button id="saveSettings" class="settings-save" type="button">حفظ الإعدادات</button></div>
+    <div class="settings-footer">
+      <button id="saveSettings" class="settings-save">حفظ الإعدادات</button>
+    </div>
   </dialog>
 
-  <script src="/app.js"></script>
-
+  <script src="/app.js?v=4"></script>
 </body>
 </html>
