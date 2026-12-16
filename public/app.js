@@ -3,9 +3,14 @@ const chat = document.getElementById("chat");
 const form = document.getElementById("chatForm");
 const input = document.getElementById("message");
 const welcome = document.getElementById("welcome");
+const fileInput = document.getElementById("fileInput");
+const filePreview = document.getElementById("filePreview");
+const imageBtn = document.getElementById("imageBtn");
+const voiceBtn = document.getElementById("voiceBtn");
 
 let history = [];
 let busy = false;
+let selectedFiles = [];
 
 function addMessage(content, type) {
   const div = document.createElement("div");
@@ -14,6 +19,84 @@ function addMessage(content, type) {
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
   return div;
+}
+
+function resetChat() {
+  history = [];
+  chat.innerHTML = "";
+  if (welcome) chat.appendChild(welcome);
+  input.focus();
+}
+
+document.getElementById("newChat")?.addEventListener("click", resetChat);
+document.getElementById("newChatTop")?.addEventListener("click", resetChat);
+
+document.getElementById("themeBtn")?.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+});
+
+document.getElementById("menuBtn")?.addEventListener("click", () => {
+  document.getElementById("sidebar")?.classList.toggle("open");
+});
+
+function showSelectedFiles() {
+  if (!filePreview) return;
+  filePreview.textContent = selectedFiles.length
+    ? "الملفات المختارة: " + selectedFiles.map(file => file.name).join("، ")
+    : "";
+}
+
+fileInput?.addEventListener("change", () => {
+  selectedFiles = Array.from(fileInput.files || []);
+  showSelectedFiles();
+});
+
+imageBtn?.addEventListener("click", () => {
+  if (!fileInput) return;
+  fileInput.accept = "image/*";
+  fileInput.click();
+});
+
+document.querySelector('label[for="fileInput"]')?.addEventListener("click", () => {
+  if (fileInput) {
+    fileInput.accept = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.jpg,.jpeg,.png,.webp,.mp3,.wav,.mp4,.webm";
+  }
+});
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition && voiceBtn) {
+  const recognition = new SpeechRecognition();
+  recognition.lang = "ar-MA";
+  recognition.interimResults = false;
+
+  recognition.addEventListener("result", event => {
+    const spokenText = event.results[0][0].transcript;
+    input.value = [input.value, spokenText].filter(Boolean).join(" ").trim();
+    input.focus();
+  });
+
+  recognition.addEventListener("end", () => {
+    voiceBtn.textContent = "🎙";
+  });
+
+  recognition.addEventListener("error", () => {
+    voiceBtn.textContent = "🎙";
+  });
+
+  voiceBtn.addEventListener("click", () => {
+    try {
+      voiceBtn.textContent = "●";
+      recognition.start();
+    } catch (error) {
+      voiceBtn.textContent = "🎙";
+    }
+  });
+} else if (voiceBtn) {
+  voiceBtn.addEventListener("click", () => {
+    alert("التعرف على الصوت غير مدعوم في هذا المتصفح.");
+  });
 }
 
 async function sendMessage(message) {
@@ -25,7 +108,20 @@ async function sendMessage(message) {
   addMessage(message, "user");
   input.value = "";
 
-  const loading = addMessage("AFAQ AI is thinking...", "ai");
+  if (selectedFiles.length) {
+    addMessage(
+      "تم اختيار: " +
+      selectedFiles.map(file => file.name).join("، ") +
+      ". تحليل الملفات لم يتم تفعيله بعد.",
+      "ai"
+    );
+
+    selectedFiles = [];
+    if (fileInput) fileInput.value = "";
+    showSelectedFiles();
+  }
+
+  const loading = addMessage("آفاق يفكر الآن...", "ai");
 
   try {
     const response = await fetch("/api/chat", {
@@ -42,7 +138,7 @@ async function sendMessage(message) {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Connection error.");
+      throw new Error(data.error || "تعذر الاتصال بالخدمة.");
     }
 
     loading.textContent = data.reply;
@@ -57,7 +153,7 @@ async function sendMessage(message) {
     }
 
   } catch (error) {
-    loading.textContent = "Error: " + error.message;
+    loading.textContent = "حدث خطأ: " + error.message;
   } finally {
     busy = false;
   }
@@ -70,23 +166,9 @@ form.addEventListener("submit", event => {
 
 document.querySelectorAll(".suggestion").forEach(button => {
   button.addEventListener("click", () => {
-    input.value = button.textContent;
+    input.value = button.textContent.replace(/^\\S+\\s*/, "");
     input.focus();
   });
-});
-
-document.getElementById("newChat").addEventListener("click", () => {
-  history = [];
-  chat.innerHTML = "";
-  if (welcome) chat.appendChild(welcome);
-});
-
-document.getElementById("themeBtn").addEventListener("click", () => {
-  document.body.classList.toggle("light");
-});
-
-document.getElementById("menuBtn").addEventListener("click", () => {
-  document.getElementById("sidebar").classList.toggle("open");
 });
 
 const language = document.getElementById("language");
@@ -94,38 +176,45 @@ const language = document.getElementById("language");
 const translations = {
   ar: {
     welcome: "مرحباً بك في AFAQ AI",
-    description: "ذكاء اصطناعي بلا حدود. كيف يمكنني مساعدتك؟",
-    placeholder: "اكتب رسالتك هنا...",
-    newChat: "+ محادثة جديدة",
-    theme: "تغيير المظهر"
+    description: "مساحتك الذكية للإبداع والتعلم والإنجاز.",
+    placeholder: "اكتب رسالتك إلى آفاق...",
+    newChat: "＋ محادثة جديدة",
+    theme: "◐ تغيير المظهر"
   },
   fr: {
     welcome: "Bienvenue sur AFAQ AI",
-    description: "Une intelligence sans frontières. Comment puis-je vous aider ?",
-    placeholder: "Écrivez votre message...",
-    newChat: "+ Nouvelle conversation",
-    theme: "Changer le thème"
+    description: "Votre espace intelligent pour créer et apprendre.",
+    placeholder: "Écrivez votre message à AFAQ...",
+    newChat: "＋ Nouvelle conversation",
+    theme: "◐ Changer le thème"
   },
   en: {
     welcome: "Welcome to AFAQ AI",
-    description: "Intelligence without borders. How can I help you?",
-    placeholder: "Type your message...",
-    newChat: "+ New chat",
-    theme: "Change theme"
+    description: "Your intelligent space to create and learn.",
+    placeholder: "Message AFAQ...",
+    newChat: "＋ New chat",
+    theme: "◐ Change appearance"
   }
 };
 
-language.addEventListener("change", () => {
+language?.addEventListener("change", () => {
   const lang = language.value;
   const t = translations[lang];
 
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
 
-  document.querySelector(".welcome h1").textContent = t.welcome;
-  document.querySelector(".welcome p").textContent = t.description;
+  const heading = document.querySelector(".welcome h1");
+  const description = document.querySelector(".welcome p");
+
+  if (heading) heading.textContent = t.welcome;
+  if (description) description.textContent = t.description;
+
   input.placeholder = t.placeholder;
 
-  document.getElementById("newChat").textContent = t.newChat;
-  document.getElementById("themeBtn").textContent = t.theme;
+  const newChat = document.getElementById("newChat");
+  const themeBtn = document.getElementById("themeBtn");
+
+  if (newChat) newChat.textContent = t.newChat;
+  if (themeBtn) themeBtn.textContent = t.theme;
 });
