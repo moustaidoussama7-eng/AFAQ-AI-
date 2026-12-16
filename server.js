@@ -130,3 +130,63 @@ if (require.main === module) {
 }
 
 module.exports = app;
+
+
+app.post("/api/generate-image", async (req, res) => {
+  try {
+    const { prompt } = req.body || {};
+
+    if (
+      typeof prompt !== "string" ||
+      !prompt.trim() ||
+      prompt.length > 2048
+    ) {
+      return res.status(400).json({
+        error: "اكتب وصفاً للصورة لا يتجاوز 2048 حرفاً."
+      });
+    }
+
+    const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+    const token = process.env.CLOUDFLARE_API_TOKEN;
+
+    if (!accountId || !token) {
+      return res.status(500).json({
+        error: "خدمة توليد الصور غير معدّة بعد."
+      });
+    }
+
+    const response = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          steps: 4
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.result?.image) {
+      console.error("Image generation error:", data);
+      return res.status(502).json({
+        error: "تعذر توليد الصورة. حاول مرة أخرى."
+      });
+    }
+
+    res.json({
+      image: `data:image/jpeg;base64,${data.result.image}`
+    });
+
+  } catch (error) {
+    console.error("Image route error:", error);
+    res.status(500).json({
+      error: "حدث خطأ أثناء توليد الصورة."
+    });
+  }
+});
