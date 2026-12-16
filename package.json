@@ -1,4 +1,3 @@
-
 {
   "name": "afaq-ai",
   "version": "3.0.0",
@@ -6,7 +5,8 @@
   "description": "AFAQ AI - Intelligence Without Borders",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "check": "node --check server.js && node --check api/index.js && node --check public/app.js"
   },
   "engines": {
     "node": ">=20"
