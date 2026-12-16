@@ -218,3 +218,59 @@ language?.addEventListener("change", () => {
   if (newChat) newChat.textContent = t.newChat;
   if (themeBtn) themeBtn.textContent = t.theme;
 });
+
+const generateImageBtn = document.getElementById("generateImageBtn");
+
+generateImageBtn?.addEventListener("click", async () => {
+  const prompt = input.value.trim();
+
+  if (!prompt) {
+    alert("اكتب وصف الصورة التي تريد إنشاءها أولاً.");
+    input.focus();
+    return;
+  }
+
+  generateImageBtn.disabled = true;
+  generateImageBtn.textContent = "⏳ جارٍ توليد الصورة...";
+
+  welcome?.remove();
+  addMessage("🎨 أريد إنشاء صورة: " + prompt, "user");
+
+  const loading = addMessage("آفاق يصمم صورتك الآن...", "ai");
+
+  try {
+    const response = await fetch("/api/generate-image", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.image) {
+      throw new Error(data.error || "تعذر توليد الصورة.");
+    }
+
+    loading.textContent = "تم إنشاء الصورة بنجاح!";
+
+    const image = document.createElement("img");
+    image.src = data.image;
+    image.alt = prompt;
+    image.style.width = "100%";
+    image.style.maxWidth = "600px";
+    image.style.borderRadius = "16px";
+    image.style.display = "block";
+    image.style.marginTop = "12px";
+
+    loading.appendChild(image);
+    input.value = "";
+
+  } catch (error) {
+    loading.textContent = "حدث خطأ: " + error.message;
+  } finally {
+    generateImageBtn.disabled = false;
+    generateImageBtn.innerHTML = "🎨 توليد صورة";
+  }
+});
