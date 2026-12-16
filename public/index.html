@@ -34,6 +34,7 @@
 
     <div class="side-bottom">
       <button id="themeBtn" class="side-link">◐ تغيير المظهر</button>
+      <button id="settingsBtn" class="side-link" type="button">⚙ الإعدادات</button>
 
       <label class="side-label" for="language">اللغة</label>
 
@@ -148,6 +149,28 @@
     </section>
 
   </main>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <div class="settings-head">
+      <div><span class="settings-kicker">AFAQ AI</span><h2 id="settingsTitle">الإعدادات</h2></div>
+      <button id="closeSettings" class="settings-close" type="button" aria-label="إغلاق">×</button>
+    </div>
+    <div class="settings-body">
+      <section class="settings-section">
+        <h3>المظهر والتخصيص</h3>
+        <label class="setting-row"><span>الوضع الليلي / النهاري</span><select id="settingTheme"><option value="dark">داكن</option><option value="light">فاتح</option></select></label>
+        <label class="setting-row"><span>لغة التطبيق</span><select id="settingLanguage"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></label>
+        <label class="setting-row setting-column"><span>حجم الخط <b id="fontSizeValue">13</b></span><input id="fontSizeSetting" type="range" min="12" max="20" value="13"></label>
+      </section>
+      <section class="settings-section">
+        <h3>المحادثات والبيانات</h3>
+        <label class="setting-row"><span>حفظ سجل المحادثة على هذا الجهاز</span><input id="saveHistorySetting" type="checkbox" checked></label>
+        <button id="clearHistoryBtn" class="danger-setting" type="button">حذف سجل المحادثة المحفوظ</button>
+      </section>
+      <p class="settings-note">تُحفظ هذه التفضيلات على هذا الجهاز فقط. إعدادات الحساب والمزامنة السحابية ستحتاج إلى نظام حسابات وخادم مخصص.</p>
+    </div>
+    <div class="settings-footer"><button id="saveSettings" class="settings-save" type="button">حفظ الإعدادات</button></div>
+  </dialog>
 
   <script src="/app.js"></script>
 
